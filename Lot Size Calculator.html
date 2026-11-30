@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lot Size Calculator</title>
+<style>
+  :root{--bg:#0f1720;--card:#18222e;--line:#2a3846;--text:#e8eef5;--mute:#8da0b3;--accent:#2ecc8f;--accent2:#1a9e6c}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;padding:clamp(10px,2.5vw,28px);font-size:clamp(14px,2.2vw,18px)}
+  .wrap{width:100%;min-height:100%;display:flex;flex-direction:column}
+  h1{font-size:clamp(22px,4vw,34px);margin:0 0 4px}
+  .sub{color:var(--mute);font-size:14px;margin:0 0 20px}
+  .card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,4vw,40px)}
+  .wrap>h1,.wrap>.sub{text-align:center}
+  .card>*{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
+  label{display:block;font-size:13px;color:var(--mute);margin:16px 0 6px}
+  .riskbox{background:linear-gradient(135deg,#f5b301,#ff8a00);border-radius:14px;padding:16px;margin-bottom:6px;box-shadow:0 6px 20px rgba(255,138,0,.25)}
+  .risklabel{color:#2b1a00!important;font-weight:700;font-size:15px!important;margin:0 0 8px!important;text-transform:uppercase;letter-spacing:.04em}
+  .riskbox input{background:#fff;color:#1a1200;font-size:clamp(28px,6vw,44px);font-weight:700;border:2px solid #2b1a00;text-align:center}
+  .riskbox input:focus{border-color:#000;box-shadow:0 0 0 3px rgba(0,0,0,.2)}
+  .money{display:flex;justify-content:center;align-items:center;gap:4px;background:#fff;border:2px solid #2b1a00;border-radius:10px;padding:10px 12px;cursor:text}
+  .money:focus-within{border-color:#000;box-shadow:0 0 0 3px rgba(0,0,0,.2)}
+  .money span{font-size:clamp(28px,6vw,44px);font-weight:700;color:#1a1200;line-height:1}
+  .riskbox .money input{width:2ch;min-width:1ch;max-width:100%;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;font-size:clamp(28px,6vw,44px);font-weight:700;color:#1a1200;line-height:1}
+  .saved{font-size:12px;color:#4a2e00;margin-top:6px;text-align:center;opacity:.8}
+  input,select{width:100%;font-size:clamp(18px,3.5vw,26px);padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:#0f1720;color:var(--text);outline:none}
+  input:focus,select:focus{border-color:var(--accent)}
+  select{font-size:clamp(16px,2.8vw,22px)}
+  .row{display:flex;gap:12px}.row>div{flex:1}
+  .result{margin-top:clamp(16px,3vh,28px);text-align:center;background:linear-gradient(160deg,#143a2d,#102a21);border:1px solid var(--accent2);border-radius:14px;padding:20px 12px}
+  .result small{color:var(--mute);font-size:13px}
+  .big{font-size:clamp(48px,12vw,96px);font-weight:700;color:var(--accent);line-height:1.1;margin:6px 0}
+  .units{font-size:14px;color:var(--mute)}
+  .note{font-size:12px;color:var(--mute);margin-top:14px;line-height:1.5}
+  .hint{font-size:12px;color:var(--mute);margin-top:6px;line-height:1.4}
+  .empty .big{color:var(--mute)}
+  .chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .chip{background:#0f1720;border:1px solid var(--line);color:var(--text);padding:6px 12px;border-radius:999px;font-size:14px;cursor:pointer}
+  .chip:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Lot Size Calculator</h1>
+  <p class="sub">Enter what you’re willing to risk and your stop loss.</p>
+  <div class="card">
+    <div class="riskbox">
+      <label for="risk" class="risklabel">💰 Amount I’m risking</label>
+      <div class="money" id="money"><span>$</span><input id="risk" type="number" inputmode="decimal" min="0" step="any" placeholder=""></div>
+    </div>
+
+    <label for="sl">Stop loss (pips)</label>
+    <input id="sl" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 20">
+    <div class="chips">
+      <span class="chip" data-sl="10">10</span><span class="chip" data-sl="20">20</span>
+      <span class="chip" data-sl="30">30</span><span class="chip" data-sl="50">50</span>
+      <span class="chip" data-sl="100">100</span>
+    </div>
+
+    <label for="inst">Instrument</label>
+    <select id="inst">
+      <option value="US30">US30 (Dow Jones)</option>
+      <option value="US100">US100 (Nasdaq)</option>
+      <option value="DAX">DAX (GER40)</option>
+      <option value="XAUUSD">Gold (XAUUSD)</option>
+    </select>
+
+    <label for="pv">Value of 1 pip per 1.00 lot (account currency)</label>
+    <input id="pv" type="number" inputmode="decimal" min="0" step="any" value="1">
+    <div class="hint" id="hint"></div>
+
+    <div class="result empty" id="result">
+      <small>Lot size to use</small>
+      <div class="big" id="lots">–</div>
+      <div class="units" id="units">Fill in the boxes above</div>
+    </div>
+    <p class="note">Lot size = risk ÷ (stop loss pips × pip value per lot). Pip values differ between brokers — check the value in your platform and edit the box above if needed. Not financial advice.</p>
+  </div>
+</div>
+<script>
+  const $ = id => document.getElementById(id);
+  const INST = {
+    US30:  {pv:1,  hint:'Assumes 1 pip = 1 index point, $1 per point per 1.00 lot (common setup). Some brokers use $10 – check your platform.'},
+    US100: {pv:1,  hint:'Assumes 1 pip = 1 index point, $1 per point per 1.00 lot. Check your broker’s contract size.'},
+    DAX:   {pv:1,  hint:'Assumes 1 pip = 1 index point, €1 per point per 1.00 lot. Enter the value in your account currency.'},
+    XAUUSD:{pv:100, hint:'Gold: 1 pip = $1.00 price move (e.g. 2650.00 → 2651.00). 1.00 lot = 100 oz, so 1 pip = $100 per lot ($1 at 0.01 lot). Example: $5 risk, 5 pip stop = 0.01 lot.'}
+  };
+  function setInst(){ const i=INST[$('inst').value]; $('pv').value=i.pv; $('hint').textContent=i.hint; calc(); }
+  function calc(){
+    const risk = parseFloat($('risk').value), sl = parseFloat($('sl').value), pv = parseFloat($('pv').value);
+    const r = $('result');
+    if (!(risk > 0) || !(sl > 0) || !(pv > 0)) {
+      r.classList.add('empty'); $('lots').textContent = '–'; $('units').textContent = 'Fill in the boxes above'; return;
+    }
+    const lots = risk / (sl * pv);
+    const rounded = Math.floor(lots * 100) / 100;
+    r.classList.remove('empty');
+    $('lots').textContent = rounded.toFixed(2);
+    const actual = rounded * sl * pv;
+    $('units').textContent = rounded > 0
+      ? `Exact: ${lots.toFixed(4)} lots · real risk ≈ ${actual.toFixed(2)}`
+      : `Too small for 0.01 lot (exact: ${lots.toFixed(4)}) — widen risk or tighten stop`;
+  }
+  ['risk','sl','pv'].forEach(id => $(id).addEventListener('input', calc));
+  $('inst').addEventListener('change', setInst);
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { $('sl').value = c.dataset.sl; calc(); }));
+  const K='lotcalc.v1';
+  function load(){ try{ return JSON.parse(localStorage.getItem(K))||{}; }catch(e){ return {}; } }
+  function save(){ try{ localStorage.setItem(K, JSON.stringify({risk:$('risk').value, inst:$('inst').value, sl:$('sl').value})); }catch(e){} }
+  const st=load();
+  if(st.risk) $('risk').value=st.risk;
+  if(st.sl) $('sl').value=st.sl;
+  if(st.inst && INST[st.inst]) $('inst').value=st.inst;
+  ['risk','sl'].forEach(id=>$(id).addEventListener('input',save));
+  $('inst').addEventListener('change',save);
+  function fit(){ const r=$('risk'); r.style.width=(Math.max(1,(r.value||'').length)+1)+'ch'; }
+  $('risk').addEventListener('input',fit);
+  $('money').addEventListener('click',()=>$('risk').focus());
+  fit();
+  setInst();
+</script>
+</body>
+</html>
